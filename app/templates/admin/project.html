@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Жоба паспорты — Әкімші панелі{% endblock %}
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<h2>MVP метрикалары (нақты деректер)</h2>
+{% if metrics %}
+<div class="metrics">
+    <div><b>{{ metrics.users }}</b>тіркелген оқырман</div>
+    <div><b>{{ metrics.active_subs }}</b>белсенді жазылым</div>
+    <div><b>{{ metrics.respondents }}</b>сауалнамаға қатысқан</div>
+    <div><b>{{ metrics.answers }}</b>сауалнама жауабы</div>
+    <div><b>{{ metrics.avg_rating if metrics.avg_rating is not none else '—' }}</b>орташа баға (1–5)</div>
+    <div><b>{{ metrics.books }}</b>каталогтағы кітап</div>
+</div>
+{% if metrics.respondents < 5 %}
+<div class="msg error">Нарық талдауы үшін кемінде 5 респондент керек: қазір {{ metrics.respondents }}. Сауалнама сілтемесін таратыңыз: <a href="{{ url_for('survey') }}">/survey</a></div>
+{% endif %}
+{% else %}
+<p class="muted">Метрикалар standby қолжетімсіз кезде көрсетілмейді.</p>
+{% endif %}
+
+<div class="box">
+    <h2 style="margin-top:0">Жоба паспорты (project_profile кестесі, primary серверде сақталады)</h2>
+    {% if p.updated_at %}<p class="muted">Соңғы өзгеріс: {{ p.updated_at.strftime('%d.%m.%Y %H:%M') }} UTC</p>{% endif %}
+    <form method="post" action="{{ url_for('admin_project') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="grid2">
+            <div>
+                <label for="project_name">Жоба атауы <span class="req">*</span></label>
+                <input id="project_name" name="project_name" maxlength="120" required value="{{ p.project_name or '' }}">
+            </div>
+            <div>
+                <label for="slogan">Ұран (слоган) <span class="req">*</span></label>
+                <input id="slogan" name="slogan" maxlength="200" required value="{{ p.slogan or '' }}">
+            </div>
+        </div>
+        <label for="problem_solution">Мәселе және MVP шешімі <span class="req">*</span></label>
+        <textarea class="big" id="problem_solution" name="problem_solution" required>{{ p.problem_solution or '' }}</textarea>
+
+        <label for="target_audience">Мақсатты аудитория: жасы, рөлі, жағдайы <span class="req">*</span></label>
+        <textarea id="target_audience" name="target_audience" rows="4" required>{{ p.target_audience or '' }}</textarea>
+
+        <label for="market_analysis">Нарық талдауы: тренд, сұраныс, TAM/SAM/SOM, дереккөздер (сілтеме + жыл) <span class="req">*</span></label>
+        <textarea class="big" id="market_analysis" name="market_analysis" style="min-height:260px" required>{{ p.market_analysis or '' }}</textarea>
+
+        <label for="competitors">Бәсекелестер (кемінде 3; әр жол: Атауы | Функциялар | Баға | Қолжетімділік | Артықшылығы | Әлсіздігі) <span class="req">*</span></label>
+        <textarea class="big" id="competitors" name="competitors" required>{{ p.competitors or '' }}</textarea>
+
+        <label for="mvp_conclusion">MVP қорытындысы: Build / Pivot / Stop + өлшенетін метрика <span class="req">*</span></label>
+        <textarea class="big" id="mvp_conclusion" name="mvp_conclusion" required>{{ p.mvp_conclusion or '' }}</textarea>
+
+        <p><button type="submit">Паспортты сақтау</button>
+           <a class="btn btn-light" href="{{ url_for('about') }}" target="_blank">Жария «Жоба туралы» бетін ашу</a></p>
+    </form>
+</div>
+
+{% if competitors %}
+<h2>Бәсекелестер кестесі (алдын ала қарау)</h2>
+<div class="tbl-wrap"><table class="cmp">
+    <tr><th>Атауы</th><th>Функциялар</th><th>Баға</th><th>Қолжетімділік</th><th>Артықшылығы</th><th>Әлсіздігі</th></tr>
+    {% for c in competitors %}
+    <tr><td><b>{{ c.name }}</b></td><td>{{ c.features }}</td><td>{{ c.price }}</td><td>{{ c.access }}</td><td>{{ c.pros }}</td><td>{{ c.cons }}</td></tr>
+    {% endfor %}
+</table></div>
+{% endif %}
+{% endblock %}

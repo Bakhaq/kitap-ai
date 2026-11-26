@@ -5,6 +5,7 @@
     <a class="btn {{ '' if request.endpoint.startswith('admin_office') else 'btn-light' }}" href="{{ url_for('admin_offices') }}">Кеңселер</a>
     <a class="btn {{ '' if request.endpoint == 'admin_users' else 'btn-light' }}" href="{{ url_for('admin_users') }}">Пайдаланушылар</a>
     <a class="btn {{ '' if request.endpoint == 'admin_surveys' else 'btn-light' }}" href="{{ url_for('admin_surveys') }}">Сауалнама жауаптары</a>
+    <a class="btn {{ '' if request.endpoint == 'admin_project' else 'btn-light' }}" href="{{ url_for('admin_project') }}">Жоба паспорты</a>
     <a class="btn btn-light" href="{{ url_for('health') }}" target="_blank">/health</a>
 </div>
 {% if rep %}

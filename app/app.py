@@ -262,13 +262,17 @@ def create_admin_command(email, full_name, password):
 def index():
     products, books_list = [], []
     try:
-        products = standby("""SELECT slug, name, summary, image_url FROM products
+        products = standby("""SELECT slug, name, summary, image_url, category FROM products
                               WHERE is_active ORDER BY id LIMIT 3""")
         books_list = standby("""SELECT id, title, author, genre, book_format, is_free FROM books
                                 WHERE is_active ORDER BY id DESC LIMIT 6""")
+        stats = standby("""SELECT count(*) AS books,
+                                  count(*) FILTER (WHERE is_free) AS free,
+                                  count(*) FILTER (WHERE book_format IN ('audio', 'both')) AS audio
+                           FROM books WHERE is_active""", fetch="one")
     except psycopg2.Error:
-        pass  # басты бет дерекқорсыз да ашылады
-    return render_template("index.html", products=products, books=books_list)
+        stats = None  # басты бет дерекқорсыз да ашылады
+    return render_template("index.html", products=products, books=books_list, stats=stats)
 
 
 @app.route("/products")
@@ -944,6 +948,110 @@ def admin_book_toggle(bid):
         abort(404)
     flash(f"«{row['title']}» " + ("жарияланды." if row["is_active"] else "жасырылды."), "ok")
     return redirect(url_for("admin_books"))
+
+
+# =====================================================================
+# 11. №13: Жоба паспорты (/admin/project) және «Жоба туралы» беті (/about)
+# =====================================================================
+
+PROFILE_FIELDS = ("project_name", "slogan", "problem_solution", "target_audience",
+                  "market_analysis", "competitors", "mvp_conclusion")
+YEAR_RE = re.compile(r"\b20\d\d\b")
+
+
+def parse_competitors(text):
+    """Әр жол: Атауы | Функциялар | Баға | Қолжетімділік | Артықшылығы | Әлсіздігі"""
+    rows = []
+    for line in (text or "").splitlines():
+        parts = [p.strip() for p in line.split("|")]
+        if len(parts) == 6 and all(parts):
+            rows.append(dict(zip(("name", "features", "price", "access", "pros", "cons"), parts)))
+    return rows
+
+
+def profile_form_data(form):
+    d = {k: form.get(k, "").strip().replace("\r\n", "\n") for k in PROFILE_FIELDS}
+    errors = []
+    if not 2 <= len(d["project_name"]) <= 120:
+        errors.append("Жоба атауы 2–120 таңба болуы керек.")
+    if not 10 <= len(d["slogan"]) <= 200:
+        errors.append("Ұран 10–200 таңба болуы керек.")
+    if len(d["problem_solution"]) < 150 or "шешім" not in d["problem_solution"].lower():
+        errors.append("«Мәселе және шешім» өрісінде мәселе мен MVP шешімі сипатталуы керек (≥150 таңба, «шешім» сөзі бар).")
+    if len(d["target_audience"]) < 40 or not re.search(r"\d", d["target_audience"]):
+        errors.append("Мақсатты аудиторияда жасы, рөлі немесе жағдайы көрсетілуі керек (мысалы, «18–35 жас»).")
+    if "http" not in d["market_analysis"] or not YEAR_RE.search(d["market_analysis"]):
+        errors.append("Нарық талдауында дереккөз сілтемесі (http...) және жыл болуы керек.")
+    if not all(k in d["market_analysis"] for k in ("TAM", "SAM", "SOM")):
+        errors.append("Нарық талдауында TAM, SAM және SOM мәндері болуы керек.")
+    if len(parse_competitors(d["competitors"])) < 3:
+        errors.append("Кемінде 3 бәсекелес керек: әр жолда «|» арқылы 6 бөлік "
+                      "(Атауы | Функциялар | Баға | Қолжетімділік | Артықшылығы | Әлсіздігі).")
+    if mvp_decision(d["mvp_conclusion"]) == "—" or not re.search(r"\d", d["mvp_conclusion"]):
+        errors.append("MVP қорытындысында Build, Pivot немесе Stop шешімі және өлшенетін метрика (сан) болуы керек.")
+    return d, errors
+
+
+def mvp_decision(text):
+    m = re.search(r"\b(build|pivot|stop)\b", text or "", re.I)
+    return m.group(1).upper() if m else "—"
+
+
+def mvp_metrics():
+    """Әкімші көретін нақты MVP метрикалары (standby-ден оқылады)."""
+    try:
+        return standby("""SELECT
+            (SELECT count(*) FROM users WHERE role = 'user')                         AS users,
+            (SELECT count(*) FROM subscriptions
+               WHERE status = 'active' AND expires_at > now())                      AS active_subs,
+            (SELECT count(*) FROM survey_responses)                                  AS answers,
+            (SELECT round(avg(rating), 2) FROM survey_responses)                     AS avg_rating,
+            (SELECT count(DISTINCT user_id) FROM survey_responses)                   AS respondents,
+            (SELECT count(*) FROM books WHERE is_active)                             AS books""", fetch="one")
+    except psycopg2.Error:
+        return None
+
+
+@app.route("/admin/project", methods=["GET", "POST"])
+@admin_required
+def admin_project():
+    if request.method == "POST":
+        form, errors = profile_form_data(request.form)
+        if not errors:
+            primary(f"""INSERT INTO project_profile (id, {", ".join(PROFILE_FIELDS)}, updated_at, updated_by)
+                        VALUES (1, {", ".join(["%s"] * len(PROFILE_FIELDS))}, now(), %s)
+                        ON CONFLICT (id) DO UPDATE SET
+                        {", ".join(f"{k} = EXCLUDED.{k}" for k in PROFILE_FIELDS)},
+                        updated_at = now(), updated_by = EXCLUDED.updated_by""",
+                    tuple(form[k] for k in PROFILE_FIELDS) + (g.user["id"],), fetch=None)
+            ok = seen_on_standby("SELECT 1 FROM project_profile WHERE project_name = %s AND slogan = %s",
+                                 (form["project_name"], form["slogan"]))
+            flash("Жоба паспорты primary серверде сақталды. " +
+                  ("Standby-де де көрінді." if ok else "Standby-ге әлі жетпеді."), "ok")
+            return redirect(url_for("admin_project"))
+        for e in errors:
+            flash(e, "error")
+        profile, status = form, 400
+    else:
+        # Әкімшінің жұмыс нұсқасы primary-ден оқылады
+        profile = primary("SELECT * FROM project_profile WHERE id = 1", fetch="one") or {k: "" for k in PROFILE_FIELDS}
+        status = 200
+    return render_template("admin/project.html", p=profile,
+                           competitors=parse_competitors(profile.get("competitors")),
+                           metrics=mvp_metrics(), rep=replication_status()), status
+
+
+@app.route("/about")
+def about():
+    profile = standby("SELECT * FROM project_profile WHERE id = 1", fetch="one")
+    if profile is None:
+        abort(404)
+    paragraphs = lambda t: [x.strip() for x in (t or "").split("\n") if x.strip()]
+    return render_template("about.html", p=profile,
+                           problem=paragraphs(profile["problem_solution"]),
+                           audience=paragraphs(profile["target_audience"]),
+                           competitors=parse_competitors(profile["competitors"]),
+                           decision=mvp_decision(profile["mvp_conclusion"]))
 
 
 if __name__ == "__main__":
