@@ -94,6 +94,16 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # №13: Cloudflare Quick Tunnel — тегін уақытша HTTPS сілтеме (https://<кездейсоқ>.trycloudflare.com).
+  # Тіркелгі мен домен қажет емес. Сілтемені көру: docker compose logs cloudflared
+  # Туннель тек Nginx-тің ішкі 8080 портына қосылады; PostgreSQL интернетке шықпайды.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --protocol http2 --url http://nginx:8080
+    depends_on:
+      - nginx
+    restart: unless-stopped
+
 # Деректер томдары өзгеріссіз: №10–11 жұмыстардың деректері сақталады
 volumes:
   primary_data:
