@@ -10,3 +10,4 @@ _to_delete/
 # әр компьютерде README-дегі openssl командасымен жергілікті жасалады
 nginx/certs/*
 !nginx/certs/.gitkeep
+_reports/

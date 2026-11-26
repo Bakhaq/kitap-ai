@@ -1,15 +1,17 @@
-# Kitap.AI — Nginx HTTPS, екі web данасы және PostgreSQL primary/standby
+# Kitap.AI — Cloudflare Tunnel, Nginx, екі web данасы және PostgreSQL primary/standby
 
-№10–12 зертханалық жұмыстар. Kitap.AI — қазақ тіліндегі электрондық кітаптар мен аудиокітаптар платформасы.
+№10–13 зертханалық жұмыстар. Kitap.AI — қазақ тіліндегі электрондық кітаптар мен аудиокітаптар платформасы.
 Сайтта кітаптар каталогы, жазылым, сауалнама, байланыстар және тек `admin` рөліне арналған әкімші панелі бар.
 
 ```
-Браузер → HTTPS Nginx (80→301, 443) → web немесе web_replica (round robin) → PostgreSQL primary ⇒ standby
+Интернет → https://<кездейсоқ>.trycloudflare.com → cloudflared → nginx:8080 (ішкі) ┐
+Жергілікті браузер → https://lab.local → nginx:443 ──────────────────────────────┴→ web / web_replica → primary ⇒ standby
 ```
 
 | Сервис | Міндеті | Сыртқы порт |
 |---|---|---|
-| `nginx` | TLS аяқтау, reverse proxy, `/static`, жүктемені бөлу | 80, 443 |
+| `nginx` | TLS аяқтау, reverse proxy, `/static`, жүктемені бөлу; туннельге арналған ішкі `8080` | 80, 443 (8080 — тек Docker желісінде) |
+| `cloudflared` | Cloudflare Quick Tunnel: тегін уақытша HTTPS сілтеме | жоқ (шығыс байланыс) |
 | `web`, `web_replica` | Flask қосымшасының екі бірдей данасы | жоқ (`expose: 5000`) |
 | `postgres_primary` | Барлық жазу, кіру, рөлді тексеру | жоқ |
 | `postgres_standby` | Реплика, read only оқу | жоқ |
@@ -74,11 +76,50 @@ docker compose start web
 docker compose ps                             # web қайта healthy
 ```
 
+## Интернетке тегін жариялау (№13, Cloudflare Quick Tunnel)
+
+```powershell
+cd $HOME\kitap-ai-lab10
+docker compose up -d --build
+docker compose ps
+docker compose logs cloudflared
+```
+
+Логтан `https://....trycloudflare.com` жолын тауып, оны телефоннан (мобильді интернет арқылы) ашыңыз.
+Сілтеме әр қайта іске қосқанда өзгереді, сондықтан есепке скриншот түсірген кездегі нақты URL жазылады.
+
+```powershell
+$U = "https://СІЗДІҢ-СІЛТЕМЕ.trycloudflare.com"
+curl.exe -s "$U/health"
+curl.exe -sI "$U/" | findstr /i "HTTP X-Upstream"
+curl.exe -sI "$U/admin/project"          # 302 → /login
+```
+
+Тек туннельді қайта қосу (жаңа сілтеме): `docker compose restart cloudflared`.
+
+**Шектеулер:** Quick Tunnel тек демо мен тестке арналған — URL тұрақты емес, SLA жоқ, сұраулар саны шектеулі,
+компьютер өшсе сайт та өшеді. Тұрақты хостинг жолы: Cloudflare тіркелгісі + өз домені + аталған туннель
+(`cloudflared tunnel create kitap-ai`, токенмен `TUNNEL_TOKEN`) немесе VPS/PaaS-қа сол `compose.yaml`-ды көшіру.
+
+**Қауіпсіздік:** туннель тек `http://nginx:8080`-ға қосылады; PostgreSQL порттары ешқайда ашылмайды.
+`.env`, құпия сөздер, дерекқор дампы және `nginx/certs/*` (жеке кілт пен сертификат) GitHub-қа жіберілмейді (`.gitignore`).
+
+## Жоба паспорты және нарық талдауы (№13)
+
+* `/admin/project` — тек `admin`. Өрістер: атауы мен ұраны, мәселе/шешім, аудитория (жас/рөл/жағдай),
+  нарық талдауы (тренд, сұраныс, TAM/SAM/SOM, сілтеме + жыл), кемінде 3 бәсекелес, Build/Pivot/Stop + метрика.
+  Сақтамас бұрын тексеріледі (400 + қате хабарлары), жазу primary-ге, standby-ге жеткені хабарланады.
+* Бәсекелес жолының пішімі: `Атауы | Функциялар | Баға | Қолжетімділік | Артықшылығы | Әлсіздігі`.
+* Сол бетте нақты MVP метрикалары: тіркелгендер, белсенді жазылымдар, сауалнама респонденттері мен орташа баға.
+  Нарық талдауына кемінде 5 нақты респондент керек — trycloudflare сілтемесін топтастарға жіберіп,
+  `/survey` арқылы жауап жинаңыз.
+* `/about` — сол деректердің жария нұсқасы.
+
 ## Беттер мен маршруттар
 
 | Маршрут | Әдіс | Міндеті | Сервер |
 |---|---|---|---|
-| `/` | GET | Басты бет: мақсат, артықшылықтар, өнімдер | standby |
+| `/` | GET | Басты бет: құндылық ұсынысы, CTA, негізгі артықшылық, кітаптар, өнімдер | standby |
 | `/register`, `/login`, `/logout` | GET POST | Тіркелу (role әрқашан `user`), кіру, шығу | primary |
 | `/profile` | GET POST | Өз профилі және өз жауаптары | primary |
 | `/books` | GET | Кітаптар каталогы: іздеу, жанр, формат, «тек тегін» | standby |
@@ -94,6 +135,8 @@ docker compose ps                             # web қайта healthy
 | `/admin/offices` | GET POST | Кеңселер CRUD | primary |
 | `/admin/users` | GET | Пайдаланушылар (password_hash жоқ) | standby |
 | `/admin/surveys` | GET | Жауаптар: өнім/баға сүзгісі, жою (растаумен), CSV | standby |
+| `/about` | GET | Жоба туралы: мәселе/шешім, аудитория, нарық талдауы, бәсекелестер, MVP шешімі | standby |
+| `/admin/project` | GET POST | Жоба паспорты (`project_profile` кестесі) + нақты MVP метрикалары; `user` → 403, қонақ → `/login` | primary |
 | `/health` | GET | JSON: primary/standby күйі, репликация кідірісі | екеуі |
 
 ## Қауіпсіздік
@@ -125,22 +168,41 @@ docker compose restart
 ```
 ├── compose.yaml              5 сервис: nginx, web, web_replica, postgres_primary, postgres_standby
 ├── nginx/
-│   ├── nginx.conf            upstream, HTTPS, redirect, /static, proxy headers
-│   └── certs/                lab.local.crt (+ lab.local.key — тек жергілікті)
+│   ├── nginx.conf            upstream, HTTPS, redirect, /static, proxy headers, ішкі :8080 (туннель)
+│   └── certs/                lab.local.crt + lab.local.key — тек жергілікті, GitHub-қа жіберілмейді
 ├── .env.example              құпиялар үлгісі (.env репозиторийге жүктелмейді)
 ├── primary-init/
 │   ├── 01-replication.sh     replicator рөлі және pg_hba
 │   ├── 02-schema.sql         books (№10 жұмыс)
-│   └── 03-users.sql          users, products, survey_responses, offices + бастапқы деректер
+│   └── 03-users.sql          users, products, survey_responses, offices, subscriptions, project_profile + бастапқы деректер
 ├── standby/setup-standby.sh  pg_basebackup + hot standby
 └── app/
     ├── app.py                Flask қосымшасы
     ├── schema.sql            03-users.sql көшірмесі (бар томдарға миграция)
     ├── templates/            ашық беттер және admin/ панелі
-    └── static/               style.css, hero.svg, img/*.svg (Nginx тікелей береді)
+    └── static/               style.css (Nginx тікелей береді; уақытша SVG суреттер №13-те алынды)
 ```
 
 ## GitHub-қа жариялау
+
+№13 өзгерістері `feature/project-profile` тармағында логикалық коммиттермен:
+
+```powershell
+git switch -c feature/project-profile
+git add app/schema.sql primary-init/03-users.sql app/app.py app/templates/admin/project.html app/templates/admin/_nav.html
+git commit -m "feat: add admin project profile"
+git rm app/static/hero.svg app/static/img/*.svg
+git add app/templates app/static/style.css
+git commit -m "style: polish public MVP pages"
+git add compose.yaml nginx/nginx.conf
+git commit -m "feat: publish via Cloudflare quick tunnel"
+git add README.md .gitignore
+git commit -m "docs: add tunnel run and test steps"
+git push -u origin feature/project-profile
+git log --oneline -6
+```
+
+Алғашқы жариялау (№10):
 
 ```powershell
 git init
