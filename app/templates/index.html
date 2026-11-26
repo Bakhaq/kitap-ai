@@ -20,15 +20,28 @@
     <div class="hero-inner">
         <div>
             <h1>Қазақша кітаптар —<br><span>бір платформада</span></h1>
-            <p><b>Мақсатымыз:</b> қазақ тілді оқырманға электрондық кітап пен аудиокітапты бір жерден
+            <p><b>Құндылық ұсынысы:</b> қазақ тілді оқырманға электрондық кітап пен аудиокітапты бір жерден
                тауып, талғамына сай келесі кітапты түсінікті AI ұсынысы арқылы таңдауға көмектесу.</p>
             <div class="cta">
                 <a class="btn btn-accent" href="{{ url_for('books') }}">Кітаптарды ашу</a>
                 {% if not current_user %}<a class="btn btn-outline" href="{{ url_for('register') }}">Тегін тіркелу</a>{% endif %}
-                <a class="btn btn-outline" href="{{ url_for('survey') }}">Сауалнамаға қатысу</a>
+                <a class="btn btn-outline" href="{{ url_for('about') }}">Жоба туралы</a>
             </div>
         </div>
-        <img src="{{ url_for('static', filename='hero.svg') }}" alt="Ашық кітап, құлаққап және жұлдыздар бейнеленген Kitap.AI суреті">
+        <aside class="advantage" aria-label="Негізгі артықшылық">
+            <span class="tag">Негізгі артықшылық</span>
+            <h2 style="margin:10px 0 4px; color:#fff">Әр ұсыныстың себебі көрінеді</h2>
+            <p style="margin:0; font-size:15px">Жабық алгоритм емес: Kitap.AI неге дәл осы кітапты ұсынғанын қазақша түсіндіреді.</p>
+            <div class="example">
+                «Ер Төстік» ертегісі
+                <small>Себебі: сіз «Алдар Көсе» кітабын оқыдыңыз — жанры бірдей, тегін.</small>
+            </div>
+            <div class="stats">
+                <div><b>{{ stats.books if stats else '—' }}</b>қазақша кітап</div>
+                <div><b>{{ stats.free if stats else '—' }}</b>тегін классика</div>
+                <div><b>{{ stats.audio if stats else '—' }}</b>аудио нұсқа</div>
+            </div>
+        </aside>
     </div>
 </section>
 {% endblock %}
@@ -57,7 +70,7 @@
 <div class="cards">
     {% for p in products %}
     <div class="card">
-        <img src="{{ p.image_url or url_for('static', filename='hero.svg') }}" alt="{{ p.name }} суреті">
+        {% include "_product_visual.html" %}
         <div class="body">
             <b>{{ p.name }}</b>
             <span class="muted">{{ p.summary }}</span>

@@ -18,7 +18,7 @@
 <div class="cards">
     {% for p in plans %}
     <div class="card">
-        <img src="{{ p.image_url or url_for('static', filename='hero.svg') }}" alt="{{ p.name }} суреті">
+        {% include "_product_visual.html" %}
         <div class="body">
             <h2 style="margin:0">{{ p.name }}</h2>
             <span>{{ p.summary }}</span>

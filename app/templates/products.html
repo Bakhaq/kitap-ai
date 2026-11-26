@@ -22,7 +22,7 @@
 <div class="cards">
     {% for p in products %}
     <div class="card">
-        <img src="{{ p.image_url or url_for('static', filename='hero.svg') }}" alt="{{ p.name }} суреті">
+        {% include "_product_visual.html" %}
         <div class="body">
             <span class="tag">{{ p.category }}</span>
             <b>{{ p.name }}</b>

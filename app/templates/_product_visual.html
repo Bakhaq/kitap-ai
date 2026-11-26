@@ -1,0 +1,11 @@
+{# Уақытша SVG суреттер алынып тасталды: әкімші нақты сурет сілтемесін (https://... немесе /static/...) берсе ғана img көрсетіледі,
+   әйтпесе өнім түрін білдіретін CSS-тақта шығады. #}
+{% set icons = {'kitap-ai-oqyrman': '📖', 'kitap-ai-premium': '⭐', 'kitap-ai-otbasy': '👨‍👩‍👧', 'kitap-ai-api': '🔌', 'kitap-ai-mektep': '🏫'} %}
+{% if p.image_url and (p.image_url.startswith('https://') or p.image_url.startswith('/static/')) %}
+    <img src="{{ p.image_url }}" alt="{{ p.name }} суреті">
+{% else %}
+    <div class="ptile{{ ' ptile-b2b' if p.category in ('Бизнеске', 'Білім беруге') }}" aria-hidden="true">
+        <span class="ptile-icon">{{ icons.get(p.slug, '📚') }}</span>
+        <span class="ptile-name">{{ p.name }}</span>
+    </div>
+{% endif %}

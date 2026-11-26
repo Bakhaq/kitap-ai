@@ -64,3 +64,33 @@ th { background: #eef4f3; }
 .player .progress { width: 0; height: 100%; background: var(--main); border-radius: 3px; }
 .muted { color: #666; font-size: 14px; }
 @media (max-width: 640px) { header { padding: 10px 12px; } nav { gap: 10px; font-size: 14px; } }
+
+/* №13: уақытша суреттердің орнына өнім тақтасы */
+.ptile { aspect-ratio: 400 / 240; display: flex; flex-direction: column; align-items: center; justify-content: center;
+         gap: 6px; color: #fff; background: linear-gradient(135deg, #0f5257, #1b7a72); border-radius: 10px 10px 0 0; }
+.ptile-b2b { background: linear-gradient(135deg, #5b3a8a, #8455b8); }
+.ptile-icon { font-size: 42px; }
+.ptile-name { font-weight: bold; font-size: 17px; text-align: center; padding: 0 10px; }
+.product-page .ptile { border-radius: 10px; }
+/* Басты беттегі негізгі артықшылық панелі */
+.advantage { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.25); border-radius: 14px; padding: 22px; }
+.advantage .tag { display: inline-block; background: #e8a33d; color: #1f2d2e; font-weight: bold; border-radius: 20px; padding: 3px 12px; font-size: 13px; }
+.advantage .example { background: #fff; color: #1f2d2e; border-radius: 10px; padding: 12px 14px; margin-top: 12px; }
+.advantage .example small { color: #1b7a72; font-weight: bold; display: block; margin-top: 4px; }
+.stats { display: flex; gap: 18px; margin-top: 14px; flex-wrap: wrap; }
+.stats b { font-size: 26px; display: block; color: #e8a33d; }
+/* Жоба туралы беті */
+.tbl-wrap { overflow-x: auto; }
+table.cmp { width: 100%; border-collapse: collapse; background: #fff; min-width: 640px; }
+table.cmp th, table.cmp td { border: 1px solid #d8e2e1; padding: 8px 10px; text-align: left; vertical-align: top; font-size: 14px; }
+table.cmp th { background: #0f5257; color: #fff; }
+.decision { display: inline-block; font-weight: bold; padding: 4px 14px; border-radius: 20px; background: #e8a33d; color: #1f2d2e; }
+.prewrap { white-space: pre-line; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 10px 0 18px; }
+.metrics div { background: #fff; border-radius: 10px; padding: 12px; text-align: center; }
+.metrics b { display: block; font-size: 24px; color: #0f5257; }
+textarea.big { min-height: 160px; font-family: inherit; }
+@media (max-width: 600px) {
+  .hero h1 { font-size: 28px !important; }
+  header nav { gap: 6px; }
+}

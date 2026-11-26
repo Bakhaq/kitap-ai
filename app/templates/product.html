@@ -2,8 +2,8 @@
 {% block title %}{{ p.name }} — Kitap.AI{% endblock %}
 {% block content %}
 <p><a href="{{ url_for('products') }}">← Каталогқа оралу</a></p>
-<div class="box" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:20px">
-    <img src="{{ p.image_url or url_for('static', filename='hero.svg') }}" alt="{{ p.name }} суреті" style="width:100%; border-radius:10px">
+<div class="box product-page" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:20px">
+    {% include "_product_visual.html" %}
     <div>
         <span class="tag">{{ p.category }}</span>
         <h1 style="margin:8px 0">{{ p.name }}</h1>

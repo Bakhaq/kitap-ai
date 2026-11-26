@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Жоба туралы — {{ p.project_name }}{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:4px">{{ p.project_name }}</h1>
+<p style="font-size:19px; margin-top:0"><i>«{{ p.slogan }}»</i></p>
+
+<div class="cards">
+    <div class="box">
+        <h2 style="margin-top:0">Мәселе және шешім</h2>
+        {% for x in problem %}<p>{{ x }}</p>{% endfor %}
+    </div>
+    <div class="box">
+        <h2 style="margin-top:0">Кімге арналған</h2>
+        {% for x in audience %}<p>{{ x }}</p>{% endfor %}
+        <p><a class="btn" href="{{ url_for('books') }}">Каталогты ашу</a>
+           <a class="btn btn-light" href="{{ url_for('survey') }}">Пікір қалдыру</a></p>
+    </div>
+</div>
+
+<div class="box">
+    <h2 style="margin-top:0">Нарық талдауы</h2>
+    <div class="prewrap">{{ p.market_analysis | urlize(60, true, '_blank') }}</div>
+</div>
+
+<h2>Бәсекелестер</h2>
+<div class="tbl-wrap"><table class="cmp">
+    <tr><th>Атауы</th><th>Функциялар</th><th>Баға</th><th>Қолжетімділік</th><th>Артықшылығы</th><th>Әлсіздігі</th></tr>
+    {% for c in competitors %}
+    <tr><td><b>{{ c.name }}</b></td><td>{{ c.features }}</td><td>{{ c.price }}</td><td>{{ c.access }}</td><td>{{ c.pros }}</td><td>{{ c.cons }}</td></tr>
+    {% endfor %}
+    <tr><td><b>{{ p.project_name }}</b></td><td>Бір каталог, оқу/тыңдау форматы, себебі түсіндірілетін ұсыныстар</td>
+        <td>Тегін классика; Premium 1 990 ₸/ай; Отбасылық 3 490 ₸/ай</td><td>Веб (мобильді нұсқасы бар)</td>
+        <td>Ұсыныстың себебі көрінеді, жазылымсыз сынап көруге болады</td><td>Каталог әзірге шағын (MVP)</td></tr>
+</table></div>
+
+<div class="box" style="margin-top:16px">
+    <h2 style="margin-top:0">MVP қорытындысы</h2>
+    <p><span class="decision">Шешім: {{ decision }}</span></p>
+    <div class="prewrap">{{ p.mvp_conclusion }}</div>
+</div>
+
+<div class="box">
+    <h2 style="margin-top:0">Команда және байланыс</h2>
+    <p>ЕНУ, ЖИТ-43 тобы: Сламгалиев Бекзат, Хасенов Бақдаулет, Теміртас Диляра.</p>
+    <p><b>Бастапқы код:</b> <a href="{{ github_url }}" target="_blank" rel="noopener">{{ github_url }}</a> ·
+       <a href="{{ url_for('contacts') }}">Кеңселер мен байланыстар →</a></p>
+</div>
+{% endblock %}
