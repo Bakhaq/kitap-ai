@@ -21,7 +21,7 @@
 {% endif %}
 
 <div class="box">
-    <h2 style="margin-top:0">Жоба паспорты (project_profile кестесі, primary серверде сақталады)</h2>
+    <h2 class="mt-0">Жоба паспорты (project_profile кестесі, primary серверде сақталады)</h2>
     {% if p.updated_at %}<p class="muted">Соңғы өзгеріс: {{ p.updated_at.strftime('%d.%m.%Y %H:%M') }} UTC</p>{% endif %}
     <form method="post" action="{{ url_for('admin_project') }}" novalidate>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -42,7 +42,7 @@
         <textarea id="target_audience" name="target_audience" rows="4" required>{{ p.target_audience or '' }}</textarea>
 
         <label for="market_analysis">Нарық талдауы: тренд, сұраныс, TAM/SAM/SOM, дереккөздер (сілтеме + жыл) <span class="req">*</span></label>
-        <textarea class="big" id="market_analysis" name="market_analysis" style="min-height:260px" required>{{ p.market_analysis or '' }}</textarea>
+        <textarea class="minh-260 big" id="market_analysis" name="market_analysis" required>{{ p.market_analysis or '' }}</textarea>
 
         <label for="competitors">Бәсекелестер (кемінде 3; әр жол: Атауы | Функциялар | Баға | Қолжетімділік | Артықшылығы | Әлсіздігі) <span class="req">*</span></label>
         <textarea class="big" id="competitors" name="competitors" required>{{ p.competitors or '' }}</textarea>
@@ -50,8 +50,7 @@
         <label for="mvp_conclusion">MVP қорытындысы: Build / Pivot / Stop + өлшенетін метрика <span class="req">*</span></label>
         <textarea class="big" id="mvp_conclusion" name="mvp_conclusion" required>{{ p.mvp_conclusion or '' }}</textarea>
 
-        <p><button type="submit">Паспортты сақтау</button>
-           <a class="btn btn-light" href="{{ url_for('about') }}" target="_blank">Жария «Жоба туралы» бетін ашу</a></p>
+        <p><button type="submit">Паспортты сақтау</button></p>
     </form>
 </div>
 

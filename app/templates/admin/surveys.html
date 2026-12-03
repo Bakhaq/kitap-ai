@@ -3,8 +3,8 @@
 {% block content %}
 {% include "admin/_nav.html" %}
 <div class="box">
-    <h2 style="margin-top:0">Сауалнама жауаптары — standby серверден</h2>
-    <form method="get" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:8px; align-items:end">
+    <h2 class="mt-0">Сауалнама жауаптары — standby серверден</h2>
+    <form class="filters f-180" method="get">
         <div>
             <label for="product">Өнім</label>
             <select id="product" name="product">
@@ -39,7 +39,7 @@
             <td>{{ r.comment or '' }}</td>
             <td>
                 <form method="post" action="{{ url_for('admin_survey_delete', sid=r.id, product=pid, rating=rating) }}"
-                      onsubmit="return confirm('№ {{ r.id }} жауапты жою керек пе? Бұл әрекетті қайтару мүмкін емес.')">
+                      data-confirm="№ {{ r.id }} жауапты жою керек пе? Бұл әрекетті қайтару мүмкін емес.">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button class="btn-sm btn-red" type="submit">Жою</button>
                 </form>

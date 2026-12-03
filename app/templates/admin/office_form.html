@@ -3,7 +3,7 @@
 {% block content %}
 {% include "admin/_nav.html" %}
 <div class="box">
-    <h2 style="margin-top:0">Кеңсені өңдеу (id = {{ form.id }})</h2>
+    <h2 class="mt-0">Кеңсені өңдеу (id = {{ form.id }})</h2>
     <form method="post" action="{{ url_for('admin_office_edit', oid=form.id) }}" novalidate>
         {% include "admin/_office_fields.html" %}
         <p><button type="submit">Өзгерістерді сақтау</button>

@@ -3,7 +3,7 @@
 {% block content %}
 {% include "admin/_nav.html" %}
 <div class="box">
-    <h2 style="margin-top:0">Кітаптар ({{ books|length }}) — primary серверден</h2>
+    <h2 class="mt-0">Кітаптар ({{ books|length }}) — primary серверден</h2>
     <div class="table-wrap">
     <table>
         <tr><th>ID</th><th>Атауы</th><th>Автор</th><th>Жанр</th><th>Формат</th><th>Қолжетімділік</th><th>Күйі</th><th>Әрекеттер</th></tr>
@@ -26,7 +26,7 @@
     </div>
 </div>
 <div class="box">
-    <h2 style="margin-top:0">Жаңа кітап қосу</h2>
+    <h2 class="mt-0">Жаңа кітап қосу</h2>
     <form method="post" action="{{ url_for('admin_books') }}" novalidate>
         {% include "admin/_book_fields.html" %}
         <p><button type="submit">Primary серверге сақтау</button></p>

@@ -23,5 +23,5 @@
 </div>
 <label for="description">Сипаттама (10–1000 таңба) <span class="req">*</span></label>
 <textarea id="description" name="description" rows="3" maxlength="1000" required>{{ form.description or '' }}</textarea>
-<label for="is_free" style="font-weight:normal"><input type="checkbox" id="is_free" name="is_free" {% if form.is_free %}checked{% endif %}> Тегін (жазылымсыз оқуға болады)</label>
-<label for="is_active" style="font-weight:normal"><input type="checkbox" id="is_active" name="is_active" {% if form.is_active %}checked{% endif %}> Каталогта жариялау</label>
+<label class="fw-normal" for="is_free"><input type="checkbox" id="is_free" name="is_free" {% if form.is_free %}checked{% endif %}> Тегін (жазылымсыз оқуға болады)</label>
+<label class="fw-normal" for="is_active"><input type="checkbox" id="is_active" name="is_active" {% if form.is_active %}checked{% endif %}> Каталогта жариялау</label>

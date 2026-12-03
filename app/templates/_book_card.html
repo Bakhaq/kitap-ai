@@ -1,6 +1,6 @@
 {# Кітап карточкасы: мұқаба жанр түсімен CSS арқылы салынады #}
 <div class="card book-card">
-    <a href="{{ url_for('book_page', bid=b.id) }}" class="cover" style="background: {{ cover_colors.get(b.genre, '#0f5257') }}"
+    <a href="{{ url_for('book_page', bid=b.id) }}" class="{{ cover_class(b.genre) }} cover"
        aria-label="{{ b.title }} — {{ b.author }}">
         <span class="cover-title">{{ b.title }}</span>
         <span class="cover-author">{{ b.author }}</span>

@@ -8,7 +8,7 @@
         <p><b>Рөлі:</b> {{ 'әкімші (admin)' if current_user.role == 'admin' else 'пайдаланушы (user)' }}</p>
         <p><b>Жазылым:</b>
         {% if sub %}{{ sub.name }}, {{ sub.expires_at.strftime('%d.%m.%Y') }} дейін</p>
-            <form method="post" action="{{ url_for('cancel_subscription') }}" onsubmit="return confirm('Жазылымды тоқтату керек пе?')">
+            <form method="post" action="{{ url_for('cancel_subscription') }}" data-confirm="Жазылымды тоқтату керек пе?">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button class="btn-sm btn-red" type="submit">Жазылымды тоқтату</button>
             </form>
@@ -25,7 +25,7 @@
         </form>
     </div>
     <div class="box">
-        <h3 style="margin-top:0">Менің сауалнама жауаптарым</h3>
+        <h3 class="mt-0">Менің сауалнама жауаптарым</h3>
         {% for r in responses %}
             <p><b>{{ r.name }}</b> — {{ r.rating }}/5, {{ intents.get(r.intent, r.intent) }}<br>
                <span class="muted">{{ r.created_at.strftime('%d.%m.%Y %H:%M') }}{% if r.comment %} · {{ r.comment }}{% endif %}</span></p>

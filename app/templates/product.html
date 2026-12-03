@@ -2,11 +2,11 @@
 {% block title %}{{ p.name }} — Kitap.AI{% endblock %}
 {% block content %}
 <p><a href="{{ url_for('products') }}">← Каталогқа оралу</a></p>
-<div class="box product-page" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:20px">
+<div class="grid-280-20 box product-page">
     {% include "_product_visual.html" %}
     <div>
         <span class="tag">{{ p.category }}</span>
-        <h1 style="margin:8px 0">{{ p.name }}</h1>
+        <h1 class="my-8">{{ p.name }}</h1>
         <p><b>{{ p.summary }}</b></p>
         <p class="price">{% if p.price is none %}Келісім бойынша{% elif p.price == 0 %}Тегін{% else %}{{ '{:,.0f}'.format(p.price).replace(',', ' ') }} ₸{% endif %}</p>
         <p><b>Ұсыну моделі:</b> {{ p.price_model }}</p>

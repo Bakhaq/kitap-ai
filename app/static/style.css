@@ -94,3 +94,55 @@ textarea.big { min-height: 160px; font-family: inherit; }
   .hero h1 { font-size: 28px !important; }
   header nav { gap: 6px; }
 }
+
+
+
+/* Басты беттің hero блогы (бұрын index.html ішіндегі <style>) */
+.hero { background: linear-gradient(135deg, #0f5257 0%, #1b7a72 100%); color: #fff; }
+.hero-inner { max-width: 1080px; margin: 0 auto; padding: 46px 15px;
+              display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; align-items: center; }
+.hero h1 { font-size: 38px; margin: 0 0 14px; line-height: 1.15; }
+.hero h1 span { color: #e8a33d; }
+.hero p { font-size: 18px; opacity: .93; }
+.hero .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.hero .cta .btn { padding: 11px 20px; font-size: 16px; }
+.hero img { width: 100%; max-width: 420px; justify-self: center; }
+.adv .icon { font-size: 28px; }
+.adv h3 { margin: 6px 0; color: #0f5257; }
+/* №14: CSP (style-src 'self') үшін inline style атрибуттары класқа көшірілді (!important — бұрынғы inline басымдығын сақтау үшін) */
+.mt-0 { margin-top:0 !important; }
+.w-100 { width:100% !important; }
+.t-center { text-align:center !important; }
+.fw-normal { font-weight:normal !important; }
+.w-auto { width:auto !important; }
+.m-0 { margin:0 !important; }
+.mb-6 { margin-bottom:6px !important; }
+.map-frame { width:100% !important; height:260px !important; border:1px solid #ccc !important; border-radius:8px !important; }
+.minh-260 { min-height:260px !important; }
+.narrow { max-width:640px !important; margin:0 auto !important; }
+.my-8 { margin:8px 0 !important; }
+.list-tight { margin:6px 0 10px !important; padding-left:18px !important; }
+.adv-title { margin:10px 0 4px !important; color:#fff !important; }
+.adv-text { margin:0 !important; font-size:15px !important; }
+.mt-14 { margin-top:14px !important; }
+.mt-10 { margin-top:10px !important; }
+.label-sm { font-weight:bold !important; font-size:14px !important; }
+.grid-280-20 { display:grid !important; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)) !important; gap:20px !important; }
+.grid-280-16 { display:grid !important; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)) !important; gap:16px !important; }
+.filters { display:grid !important; gap:8px !important; align-items:end !important; }
+.f-200 { grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)) !important; }
+.f-180 { grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)) !important; }
+.f-170 { grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)) !important; }
+.book-layout { display:grid !important; grid-template-columns:minmax(180px, 240px) 1fr !important; gap:24px !important; align-items:start !important; }
+.radio-row { display:flex !important; gap:16px !important; margin-top:6px !important; }
+.toolbar { display:flex !important; flex-wrap:wrap !important; justify-content:space-between !important; gap:10px !important; align-items:center !important; }
+.plain-fieldset { border:none !important; padding:0 !important; margin:8px 0 !important; }
+
+/* Кітап мұқабасының түсі жанр бойынша (бұрын inline style) */
+.cv-0 { background:#0f5257; }
+.cv-1 { background:#8a4b2a; }
+.cv-2 { background:#6b3fa0; }
+.cv-3 { background:#1f4e8c; }
+.cv-4 { background:#2e7d32; }
+.cv-5 { background:#455a64; }
+.cv-6 { background:#b5562f; }

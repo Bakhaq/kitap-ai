@@ -4,7 +4,7 @@
 {% include "admin/_nav.html" %}
 
 <div class="box">
-    <h2 style="margin-top:0">Өнімдер (primary серверден)</h2>
+    <h2 class="mt-0">Өнімдер (primary серверден)</h2>
     <div class="table-wrap">
     <table>
         <tr><th>ID</th><th>Атауы / slug</th><th>Санат</th><th>Баға, ₸</th><th>Күйі</th><th>Жауаптар</th><th>Әрекеттер</th></tr>
@@ -33,7 +33,7 @@
 </div>
 
 <div class="box">
-    <h2 style="margin-top:0">Жаңа өнім қосу</h2>
+    <h2 class="mt-0">Жаңа өнім қосу</h2>
     <form method="post" action="{{ url_for('admin_products') }}" novalidate>
         {% include "admin/_product_fields.html" %}
         <p><button type="submit">Primary серверге сақтау</button></p>

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Kitap.AI{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <style>{% block style %}{% endblock %}</style>
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
 <header>
@@ -14,7 +14,6 @@
         <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">Басты бет</a>
         <a href="{{ url_for('books') }}" class="{{ 'active' if request.endpoint in ('books', 'book_page', 'read_book') }}">Кітаптар</a>
         <a href="{{ url_for('products') }}" class="{{ 'active' if request.endpoint in ('products', 'product_page', 'subscribe_offer') }}">Тарифтер</a>
-        <a href="{{ url_for('about') }}" class="{{ 'active' if request.endpoint == 'about' }}">Жоба туралы</a>
         <a href="{{ url_for('survey') }}" class="{{ 'active' if request.endpoint == 'survey' }}">Сауалнама</a>
         <a href="{{ url_for('contacts') }}" class="{{ 'active' if request.endpoint == 'contacts' }}">Байланыстар</a>
         {% if current_user %}

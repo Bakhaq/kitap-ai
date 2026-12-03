@@ -53,6 +53,14 @@ GENRES = ["Роман", "Тарихи", "Поэзия", "Әңгіме", "Ерт�
 FORMATS = {"ebook": "Электрондық кітап", "audio": "Аудиокітап", "both": "Кітап + аудио"}
 COVER_COLORS = {"Роман": "#0f5257", "Тарихи": "#8a4b2a", "Поэзия": "#6b3fa0", "Әңгіме": "#1f4e8c",
                 "Ертегі": "#2e7d32", "Ғылыми-көпшілік": "#455a64", "Өзін-өзі дамыту": "#b5562f"}
+COVER_KEYS = list(COVER_COLORS)
+
+
+def cover_class(genre):
+    """CSP inline style-қа тыйым салады: мұқаба түсі style.css-тегі .cv-N класымен беріледі."""
+    return "cv-%d" % (COVER_KEYS.index(genre) if genre in COVER_KEYS else 0)
+
+
 # Кітап оқуға рұқсат беретін жазылым өнімдері
 SUBSCRIPTION_SLUGS = ("kitap-ai-premium", "kitap-ai-otbasy")
 SUBSCRIPTION_DAYS = 30
@@ -179,7 +187,8 @@ def load_user():
 @app.context_processor
 def inject_globals():
     return {"current_user": g.get("user"), "github_url": GITHUB_URL, "intents": INTENTS, "instance": INSTANCE,
-            "formats": FORMATS, "cover_colors": COVER_COLORS, "subscription_slugs": SUBSCRIPTION_SLUGS}
+            "formats": FORMATS, "cover_colors": COVER_COLORS, "subscription_slugs": SUBSCRIPTION_SLUGS,
+            "cover_class": cover_class}
 
 
 def login_required(view):
@@ -951,7 +960,7 @@ def admin_book_toggle(bid):
 
 
 # =====================================================================
-# 11. №13: Жоба паспорты (/admin/project) және «Жоба туралы» беті (/about)
+# 11. №13: Жоба паспорты (/admin/project) — тек әкімшіге
 # =====================================================================
 
 PROFILE_FIELDS = ("project_name", "slogan", "problem_solution", "target_audience",
@@ -1039,19 +1048,6 @@ def admin_project():
     return render_template("admin/project.html", p=profile,
                            competitors=parse_competitors(profile.get("competitors")),
                            metrics=mvp_metrics(), rep=replication_status()), status
-
-
-@app.route("/about")
-def about():
-    profile = standby("SELECT * FROM project_profile WHERE id = 1", fetch="one")
-    if profile is None:
-        abort(404)
-    paragraphs = lambda t: [x.strip() for x in (t or "").split("\n") if x.strip()]
-    return render_template("about.html", p=profile,
-                           problem=paragraphs(profile["problem_solution"]),
-                           audience=paragraphs(profile["target_audience"]),
-                           competitors=parse_competitors(profile["competitors"]),
-                           decision=mvp_decision(profile["mvp_conclusion"]))
 
 
 if __name__ == "__main__":
