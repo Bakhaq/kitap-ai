@@ -1,6 +1,6 @@
 # Kitap.AI — Cloudflare Tunnel, Nginx, екі web данасы және PostgreSQL primary/standby
 
-№10–13 зертханалық жұмыстар. Kitap.AI — қазақ тіліндегі электрондық кітаптар мен аудиокітаптар платформасы.
+№10–14 зертханалық жұмыстар. Kitap.AI — қазақ тіліндегі электрондық кітаптар мен аудиокітаптар платформасы.
 Сайтта кітаптар каталогы, жазылым, сауалнама, байланыстар және тек `admin` рөліне арналған әкімші панелі бар.
 
 ```
@@ -104,6 +104,36 @@ curl.exe -sI "$U/admin/project"          # 302 → /login
 **Қауіпсіздік:** туннель тек `http://nginx:8080`-ға қосылады; PostgreSQL порттары ешқайда ашылмайды.
 `.env`, құпия сөздер, дерекқор дампы және `nginx/certs/*` (жеке кілт пен сертификат) GitHub-қа жіберілмейді (`.gitignore`).
 
+## Қауіпсіздік тақырыптары және DDoS әсерін шектеу (№14)
+
+* `nginx/security_headers.conf` — HSTS, Content-Security-Policy, X-Content-Type-Options, X-Frame-Options,
+  Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy. 443 және 8080 server блоктарына,
+  сондай-ақ өз `add_header`-і бар `location /static/` пен `location /` ішіне `include` арқылы қосылған
+  (Nginx-те location-дағы `add_header` сыртқы деңгейдің тақырыптарын мұраламайды).
+* CSP `style-src 'self'` және `script-src` (default-src 'self') inline стиль мен скриптке тыйым салады, сондықтан
+  шаблондардағы `style="..."` атрибуттары `style.css`-тегі кластарға, ал `onsubmit="return confirm(...)"`
+  `data-confirm` атрибуты мен `static/app.js` файлына көшірілді. Кітап мұқабасының түсі — `.cv-N` класы.
+* `server_tokens off`; `limit_req_zone ... rate=10r/s`, `burst=20 nodelay`; `limit_conn 20`; шектен асқанда **429**.
+
+```powershell
+docker compose exec nginx nginx -t
+docker compose restart nginx
+curl.exe -k -I https://lab.local/
+curl.exe -k -s https://lab.local/health
+```
+
+Жергілікті жүктеме сынағы (тек өз компьютеріңізде, 80 сұраныс — DDoS емес, тек шектеуді көрсету):
+
+```powershell
+docker compose exec nginx sh -c 'for i in $(seq 1 80); do wget -qO /dev/null http://127.0.0.1:8080/ & done; wait'
+docker compose logs nginx --since=2m | Select-String "status=429"
+curl.exe -k -s -o NUL -w "%{http_code}" https://lab.local/      # сынақтан кейін қайтадан 200
+```
+
+SecurityHeaders бағасы: `https://securityheaders.com/?q=<trycloudflare URL>&followRedirects=on`.
+Quick Tunnel арқылы барлық трафик cloudflared контейнерінің IP-інен келеді — шектеу origin-ді қорғайды;
+production-да `set_real_ip_from` + `real_ip_header CF-Connecting-IP` қажет.
+
 ## Жоба паспорты және нарық талдауы (№13)
 
 * `/admin/project` — тек `admin`. Өрістер: атауы мен ұраны, мәселе/шешім, аудитория (жас/рөл/жағдай),
@@ -113,7 +143,7 @@ curl.exe -sI "$U/admin/project"          # 302 → /login
 * Сол бетте нақты MVP метрикалары: тіркелгендер, белсенді жазылымдар, сауалнама респонденттері мен орташа баға.
   Нарық талдауына кемінде 5 нақты респондент керек — trycloudflare сілтемесін топтастарға жіберіп,
   `/survey` арқылы жауап жинаңыз.
-* `/about` — сол деректердің жария нұсқасы.
+* Жоба паспорты жария беттерде көрсетілмейді — оны тек әкімші көреді.
 
 ## Беттер мен маршруттар
 
@@ -135,7 +165,6 @@ curl.exe -sI "$U/admin/project"          # 302 → /login
 | `/admin/offices` | GET POST | Кеңселер CRUD | primary |
 | `/admin/users` | GET | Пайдаланушылар (password_hash жоқ) | standby |
 | `/admin/surveys` | GET | Жауаптар: өнім/баға сүзгісі, жою (растаумен), CSV | standby |
-| `/about` | GET | Жоба туралы: мәселе/шешім, аудитория, нарық талдауы, бәсекелестер, MVP шешімі | standby |
 | `/admin/project` | GET POST | Жоба паспорты (`project_profile` кестесі) + нақты MVP метрикалары; `user` → 403, қонақ → `/login` | primary |
 | `/health` | GET | JSON: primary/standby күйі, репликация кідірісі | екеуі |
 
@@ -168,7 +197,8 @@ docker compose restart
 ```
 ├── compose.yaml              5 сервис: nginx, web, web_replica, postgres_primary, postgres_standby
 ├── nginx/
-│   ├── nginx.conf            upstream, HTTPS, redirect, /static, proxy headers, ішкі :8080 (туннель)
+│   ├── nginx.conf            upstream, HTTPS, redirect, /static, proxy headers, ішкі :8080, rate/conn limit
+│   ├── security_headers.conf №14: HTTP қауіпсіздік тақырыптары
 │   └── certs/                lab.local.crt + lab.local.key — тек жергілікті, GitHub-қа жіберілмейді
 ├── .env.example              құпиялар үлгісі (.env репозиторийге жүктелмейді)
 ├── primary-init/
@@ -180,7 +210,7 @@ docker compose restart
     ├── app.py                Flask қосымшасы
     ├── schema.sql            03-users.sql көшірмесі (бар томдарға миграция)
     ├── templates/            ашық беттер және admin/ панелі
-    └── static/               style.css (Nginx тікелей береді; уақытша SVG суреттер №13-те алынды)
+    └── static/               style.css, app.js (Nginx тікелей береді; inline стиль/скрипт жоқ — CSP)
 ```
 
 ## GitHub-қа жариялау
